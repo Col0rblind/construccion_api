@@ -153,12 +153,207 @@ exports.login = async (req, res) => {
  */
 exports.getStatus = (req, res) => {
     return res.status(200).json({
-        nombre: 'API de Autenticación y Login - SENA',
-        version: '1.0.0',
+        nombre: 'API de Gestión y Autenticación de Usuarios y Productos - SENA',
+        version: '2.0.0',
         estado: 'En línea',
+        documentacionWeb: 'http://localhost:3000/api/docs',
         endpoints: {
-            registro: 'POST /api/register',
-            login: 'POST /api/login'
+            documentacion: 'GET /api/docs',
+            moduloUsuarios: {
+                registro: 'POST /api/register',
+                login: 'POST /api/login',
+                listarUsuarios: 'GET /api/users',
+                obtenerUsuario: 'GET /api/users/:id',
+                actualizarUsuario: 'PUT /api/users/:id',
+                eliminarUsuario: 'DELETE /api/users/:id'
+            },
+            moduloProductos: {
+                listarProductos: 'GET /api/products',
+                obtenerProducto: 'GET /api/products/:id',
+                crearProducto: 'POST /api/products',
+                actualizarProducto: 'PUT /api/products/:id',
+                eliminarProducto: 'DELETE /api/products/:id'
+            }
         }
     });
+};
+
+/**
+ * Controlador para listar todos los usuarios registrados.
+ * Endpoint: GET /api/users (o /api/usuarios)
+ * Retorna la lista de usuarios sin exponer hashes de contraseñas.
+ */
+exports.getUsers = (req, res) => {
+    try {
+        const users = userModel.getAllPublicUsers();
+        return res.status(200).json({
+            status: 'success',
+            total: users.length,
+            datos: users
+        });
+    } catch (error) {
+        console.error('Error al obtener la lista de usuarios:', error);
+        return res.status(500).json({
+            status: 'error',
+            mensaje: 'Error interno del servidor al consultar usuarios.'
+        });
+    }
+};
+
+/**
+ * Controlador para consultar un usuario específico por su ID o nombre de usuario.
+ * Endpoint: GET /api/users/:id (o /api/usuarios/:id)
+ */
+exports.getUserById = (req, res) => {
+    try {
+        const identifier = req.params.id || req.params.identificador;
+        if (!identifier) {
+            return res.status(400).json({
+                status: 'error',
+                mensaje: 'Debe especificar el ID o nombre de usuario a consultar.'
+            });
+        }
+
+        const user = userModel.findByIdOrUsername(identifier);
+        if (!user) {
+            return res.status(404).json({
+                status: 'error',
+                mensaje: `El usuario con identificador '${identifier}' no fue encontrado.`
+            });
+        }
+
+        // Devolver sin la contraseña encriptada
+        const { password, ...safeUser } = user;
+        return res.status(200).json({
+            status: 'success',
+            datos: safeUser
+        });
+    } catch (error) {
+        console.error('Error al obtener usuario:', error);
+        return res.status(500).json({
+            status: 'error',
+            mensaje: 'Error interno del servidor al consultar el usuario.'
+        });
+    }
+};
+
+/**
+ * Controlador para actualizar un usuario existente.
+ * Endpoint: PUT /api/users/:id (o /api/usuarios/:id o /api/users)
+ * 
+ * Permite actualizar:
+ *  - Nombre de usuario (usuario / username)
+ *  - Contraseña (contrasena / contraseña / password) -> re-encriptada con bcrypt
+ *  - Información complementaria (nombre, correo, rol)
+ */
+exports.updateUser = async (req, res) => {
+    try {
+        const identifier = req.params.id || req.body.id || req.body.identificador;
+        const body = req.body || {};
+
+        if (!identifier) {
+            return res.status(400).json({
+                status: 'error',
+                mensaje: 'Debe especificar el identificador (ID o nombre de usuario) en la URL o en el cuerpo de la petición.'
+            });
+        }
+
+        const nuevoUsuario = body.usuario || body.username;
+        const nuevaContrasena = body.contrasena || body.contraseña || body.password;
+        const nombre = body.nombre;
+        const correo = body.correo || body.email;
+        const rol = body.rol;
+
+        // Verificar si se envió al menos un campo a modificar
+        const hasFields = nuevoUsuario || nuevaContrasena || nombre !== undefined || correo !== undefined || rol !== undefined;
+        if (!hasFields) {
+            return res.status(400).json({
+                status: 'error',
+                mensaje: 'Debe proporcionar al menos un campo para actualizar (usuario, contrasena, nombre, correo o rol).'
+            });
+        }
+
+        // Si se envió contraseña, verificar longitud mínima
+        if (nuevaContrasena && String(nuevaContrasena).length < 4) {
+            return res.status(400).json({
+                status: 'error',
+                mensaje: 'La nueva contraseña debe tener al menos 4 caracteres.'
+            });
+        }
+
+        const updateData = {};
+        if (nuevoUsuario) updateData.usuario = nuevoUsuario;
+        if (nuevaContrasena) updateData.contrasena = nuevaContrasena;
+        if (nombre !== undefined) updateData.nombre = nombre;
+        if (correo !== undefined) updateData.correo = correo;
+        if (rol !== undefined) updateData.rol = rol;
+
+        const updatedUser = await userModel.updateUser(identifier, updateData);
+
+        if (!updatedUser) {
+            return res.status(404).json({
+                status: 'error',
+                mensaje: `El usuario '${identifier}' no fue encontrado para actualizar.`
+            });
+        }
+
+        return res.status(200).json({
+            status: 'success',
+            mensaje: 'Usuario actualizado exitosamente.',
+            datos: updatedUser
+        });
+
+    } catch (error) {
+        if (error.code === 'USER_EXISTS') {
+            return res.status(409).json({
+                status: 'error',
+                mensaje: error.message
+            });
+        }
+
+        console.error('Error al actualizar usuario:', error);
+        return res.status(500).json({
+            status: 'error',
+            mensaje: 'Ocurrió un error interno en el servidor al actualizar el usuario.'
+        });
+    }
+};
+
+/**
+ * Controlador para eliminar un usuario.
+ * Endpoint: DELETE /api/users/:id (o /api/usuarios/:id o /api/users)
+ */
+exports.deleteUser = (req, res) => {
+    try {
+        const identifier = req.params.id || req.body.id || req.body.usuario || req.body.username;
+
+        if (!identifier) {
+            return res.status(400).json({
+                status: 'error',
+                mensaje: 'Debe especificar el ID o nombre del usuario a eliminar en la URL o en el cuerpo de la petición.'
+            });
+        }
+
+        const deletedUser = userModel.deleteUser(identifier);
+
+        if (!deletedUser) {
+            return res.status(404).json({
+                status: 'error',
+                mensaje: `El usuario '${identifier}' no fue encontrado para ser eliminado.`
+            });
+        }
+
+        return res.status(200).json({
+            status: 'success',
+            mensaje: 'Usuario eliminado exitosamente.',
+            datosEliminados: deletedUser
+        });
+
+    } catch (error) {
+        console.error('Error al eliminar usuario:', error);
+        return res.status(500).json({
+            status: 'error',
+            mensaje: 'Ocurrió un error interno en el servidor al eliminar el usuario.'
+        });
+    }
 };

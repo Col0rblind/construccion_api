@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "codigo": "PRD-001",
+    "nombre": "Tamal Tradicional Tolimense",
+    "descripcion": "Tamal de carne de cerdo y pollo con huevo, arroz, arveja y masa tradicional envuelto en hoja de plátano.",
+    "precio": 9500,
+    "stock": 45,
+    "categoria": "Alimentos",
+    "estado": "activo",
+    "fechaCreacion": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "codigo": "PRD-002",
+    "nombre": "Tamal Especial Mixto",
+    "descripcion": "Tamal grande con doble porción de carne, tocino y costilla de cerdo.",
+    "precio": 12000,
+    "stock": 30,
+    "categoria": "Alimentos",
+    "estado": "activo",
+    "fechaCreacion": "2026-11-20T10:15:00.000Z"
+  },
+  {
+    "id": 3,
+    "codigo": "PRD-003",
+    "nombre": "Chocolate Caliente Tradicional",
+    "descripcion": "Bebida caliente artesanal elaborada con cacao puro de origen.",
+    "precio": 3500,
+    "stock": 60,
+    "categoria": "Bebidas",
+    "estado": "activo",
+    "fechaCreacion": "2026-11-20T10:30:00.000Z"
+  }
+]

@@ -1,21 +1,31 @@
-# API REST de Autenticación y Login (SENA)
+# API REST de Autenticación, Usuarios y Productos (SENA)
 
 **Programa de Formación:** Análisis y Desarrollo de Software (ADSO)  
 **Actividad de Aprendizaje:** GA7-220501096-AA5 - Construcción API  
-**Evidencia:** Servicio Web para Registro e Inicio de Sesión  
+**Evidencia:** Desarrollar servicios web de acuerdo con los requerimientos del proyecto formativo y documentación de cada servicio.  
+**Autor:** Isaac David Corredor  
 
 ---
 
 ## 📌 Descripción del Proyecto
 
-Este proyecto implementa una API RESTful desarrollada con **Node.js** y **Express** para la gestión de usuarios, cumpliendo estrictamente con los requerimientos de la guía de aprendizaje:
+Esta API RESTful ha sido desarrollada con **Node.js** y **Express** para soportar las características del software del proyecto formativo, integrando:
 
-1. **Servicio de Registro:** Permite crear nuevos usuarios garantizando almacenamiento seguro mediante el hashing de contraseñas con **bcryptjs** (10 rondas de salt).
-2. **Servicio de Inicio de Sesión (Login):** Valida las credenciales recibidas (`usuario` y `contrasena`):
-   - Si la autenticación es correcta, devuelve el mensaje: **`"autenticación satisfactoria"`**.
-   - En caso contrario (usuario inexistente, contraseña errónea o datos incompletos), devuelve el mensaje: **`"error en la autenticación"`**.
-3. **Código comentado:** Todos los módulos, controladores, modelos y rutas contienen comentarios detallados en español explicando su funcionamiento.
-4. **Control de Versiones:** Proyecto gestionado con **Git**, siguiendo un flujo estructurado de commits semánticos.
+1. **Módulo de Autenticación y Seguridad:**
+   - Registro de usuarios con hashing criptográfico unidireccional y sal con **bcryptjs** (10 rondas).
+   - Inicio de sesión (Login) con validación estricta de credenciales, retornando **`"autenticación satisfactoria"`** en caso de éxito y **`"error en la autenticación"`** en caso de error (con código 401).
+   - Gestión integral de usuarios (CRUD: crear, consultar, actualizar contraseña/datos y eliminar).
+
+2. **Módulo de Productos e Inventario (Proyecto Formativo):**
+   - Catálogo de productos con código SKU, nombre, descripción, precio, stock, categoría y estado.
+   - Búsqueda y filtrado dinámico por categoría (`?categoria=...`), estado (`?estado=...`) y texto libre (`?q=...`).
+   - Operaciones CRUD completas para altas, consultas por ID o código, modificaciones de stock/precio y bajas.
+
+3. **Documentación Completa de Cada Servicio:**
+   - **Documentación Web Interactiva:** Disponible en `http://localhost:3000/api/docs`.
+   - **Documento Técnico Formal:** En [`docs/DOCUMENTACION_SERVICIOS_API.md`](file:///c:/Users/ISAAC/Documents/SENA/GUIA_DE_APRENDIZAJE_7/GA7-220501096-AA5/EV01/Construcción%20API/docs/DOCUMENTACION_SERVICIOS_API.md).
+   - **Colección Postman:** Lista para importar en [`postman/SENA_API_Coleccion.postman_collection.json`](file:///c:/Users/ISAAC/Documents/SENA/GUIA_DE_APRENDIZAJE_7/GA7-220501096-AA5/EV01/Construcción%20API/postman/SENA_API_Coleccion.postman_collection.json).
+   - **Suite de Pruebas Automatizadas:** 17 pruebas en `test-api.js`.
 
 ---
 
@@ -23,22 +33,30 @@ Este proyecto implementa una API RESTful desarrollada con **Node.js** y **Expres
 
 ```text
 Construcción API/
-├── .gitignore               # Archivos excluidos del control de versiones
-├── package.json             # Metadatos del proyecto y dependencias
-├── README.md                # Documentación técnica y guía de uso
-├── test-api.js              # Suite de pruebas automatizadas
+├── src/
+│   ├── app.js               # Servidor principal y configuración de Express
+│   ├── config/
+│   │   └── config.js        # Variables de entorno y rutas de persistencia
+│   ├── controllers/
+│   │   ├── authController.js# Controladores para login, registro y usuarios
+│   │   ├── productController.js # Controladores para catálogo e inventario
+│   │   └── docsController.js# Controlador de documentación web interactiva
+│   ├── models/
+│   │   ├── userModel.js     # Modelo de datos de usuarios y bcrypt
+│   │   └── productModel.js  # Modelo de datos de productos e inventario
+│   └── routes/
+│       ├── authRoutes.js    # Rutas de autenticación y usuarios
+│       └── productRoutes.js # Rutas de productos e inventario
 ├── data/
-│   └── users.json           # Almacenamiento persistente de usuarios
-└── src/
-    ├── app.js               # Servidor principal y configuración de Express
-    ├── config/
-    │   └── config.js        # Configuración de puerto y rutas
-    ├── controllers/
-    │   └── authController.js# Lógica de registro y autenticación
-    ├── models/
-    │   └── userModel.js     # Modelo de persistencia y encriptación bcrypt
-    └── routes/
-        └── authRoutes.js    # Definición de rutas y endpoints
+│   ├── users.json           # Almacenamiento persistente de usuarios
+│   └── products.json        # Almacenamiento persistente de productos
+├── docs/
+│   └── DOCUMENTACION_SERVICIOS_API.md # Documento técnico formal de entrega
+├── postman/
+│   └── SENA_API_Coleccion.postman_collection.json # Colección de pruebas Postman
+├── test-api.js              # Suite de 17 pruebas automatizadas
+├── package.json             # Dependencias del proyecto
+└── README.md                # Guía de inicio rápido y uso
 ```
 
 ---
@@ -52,7 +70,7 @@ Construcción API/
 
 ## 🚀 Instalación y Ejecución
 
-1. **Clonar o ubicarse en el directorio del proyecto:**
+1. **Ubicarse en el directorio del proyecto:**
    ```bash
    cd "Construcción API"
    ```
@@ -62,132 +80,61 @@ Construcción API/
    npm install
    ```
 
-3. **Iniciar el servidor en modo producción:**
+3. **Iniciar el servidor:**
    ```bash
    npm start
    ```
    El servidor estará escuchando en `http://localhost:3000`.
 
-4. **Ejecutar pruebas automatizadas:**
+4. **Acceder a la Documentación Web:**
+   Abrir en el navegador: [http://localhost:3000/api/docs](http://localhost:3000/api/docs)
+
+5. **Ejecutar las pruebas automatizadas:**
    ```bash
    npm test
    ```
 
 ---
 
-## 📖 Documentación de Endpoints
+## 📖 Mapa de Endpoints de la API
 
-### 1. Estado del Servicio
-- **URL:** `GET http://localhost:3000/api/`
-- **Descripción:** Verifica que la API se encuentre operativa.
-- **Respuesta (200 OK):**
-  ```json
-  {
-    "nombre": "API de Autenticación y Login - SENA",
-    "version": "1.0.0",
-    "estado": "En línea",
-    "endpoints": {
-      "registro": "POST /api/register",
-      "login": "POST /api/login"
-    }
-  }
-  ```
+### 1. Documentación y Estado
+| Método | Endpoint | Descripción |
+| :---: | :--- | :--- |
+| `GET` | `/api/docs` | **Documentación Web Interactiva** con visor visual de todos los servicios. |
+| `GET` | `/api/` | Estado y salud del servicio (Health Check). |
 
----
+### 2. Módulo de Autenticación y Usuarios
+| Método | Endpoint | Descripción |
+| :---: | :--- | :--- |
+| `POST` | `/api/register` | Registro de usuario (cifra clave con bcryptjs). |
+| `POST` | `/api/login` | Inicio de sesión (`autenticación satisfactoria` o `error en la autenticación`). |
+| `GET` | `/api/users` | Listado seguro de todos los usuarios registrados. |
+| `GET` | `/api/users/:id` | Consultar usuario por ID o username. |
+| `PUT` | `/api/users/:id` | Actualizar datos y re-encriptar contraseña. |
+| `DELETE` | `/api/users/:id` | Eliminar usuario de la base de datos. |
 
-### 2. Registro de Usuario
-- **URL:** `POST http://localhost:3000/api/register`
-- **Headers:** `Content-Type: application/json`
-- **Cuerpo de la petición (JSON):**
-  ```json
-  {
-    "usuario": "isaac_sena",
-    "contrasena": "MiClaveSegura123"
-  }
-  ```
-  *(Nota: también acepta `"username"` y `"password"`).*
-
-- **Respuesta Exitosa (201 Created):**
-  ```json
-  {
-    "status": "success",
-    "mensaje": "Usuario registrado exitosamente.",
-    "datos": {
-      "id": 1795120130585,
-      "usuario": "isaac_sena",
-      "fechaCreacion": "2026-11-19T20:28:50.585Z"
-    }
-  }
-  ```
-
-- **Respuesta de Error si el usuario ya existe (409 Conflict):**
-  ```json
-  {
-    "status": "error",
-    "mensaje": "El usuario 'isaac_sena' ya se encuentra registrado."
-  }
-  ```
+### 3. Módulo de Productos e Inventario (Proyecto Formativo)
+| Método | Endpoint | Descripción |
+| :---: | :--- | :--- |
+| `GET` | `/api/products` | Listar catálogo (filtros: `?categoria=...&estado=...&q=...`). |
+| `GET` | `/api/products/:id` | Consultar producto por ID o código SKU. |
+| `POST` | `/api/products` | Crear nuevo producto (valida código único, precio y stock). |
+| `PUT` | `/api/products/:id` | Actualizar precio, existencias de inventario o datos. |
+| `DELETE` | `/api/products/:id` | Eliminar producto del catálogo. |
 
 ---
 
-### 3. Inicio de Sesión (Login)
-- **URL:** `POST http://localhost:3000/api/login`
-- **Headers:** `Content-Type: application/json`
-- **Cuerpo de la petición (JSON):**
-  ```json
-  {
-    "usuario": "isaac_sena",
-    "contrasena": "MiClaveSegura123"
-  }
-  ```
+## 🧪 Pruebas Automatizadas
 
-- **Respuesta Exitosa - Autenticación Correcta (200 OK):**
-  ```json
-  {
-    "status": "success",
-    "mensaje": "autenticación satisfactoria",
-    "usuario": "isaac_sena"
-  }
-  ```
-
-- **Respuesta de Error - Credenciales Incorrectas o Usuario Inexistente (401 Unauthorized):**
-  ```json
-  {
-    "status": "error",
-    "mensaje": "error en la autenticación"
-  }
-  ```
-
----
-
-## 🧪 Pruebas con cURL y PowerShell
-
-### Registrar un usuario (PowerShell):
-```powershell
-Invoke-RestMethod -Uri "http://localhost:3000/api/register" -Method Post -ContentType "application/json" -Body '{"usuario": "aprendiz1", "contrasena": "clave123"}'
-```
-
-### Iniciar sesión con éxito (PowerShell):
-```powershell
-Invoke-RestMethod -Uri "http://localhost:3000/api/login" -Method Post -ContentType "application/json" -Body '{"usuario": "aprendiz1", "contrasena": "clave123"}'
-```
-
-### Iniciar sesión con clave incorrecta (PowerShell):
-```powershell
-try {
-  Invoke-RestMethod -Uri "http://localhost:3000/api/login" -Method Post -ContentType "application/json" -Body '{"usuario": "aprendiz1", "contrasena": "claveErronea"}'
-} catch {
-  $_.Exception.Response.GetResponseStream() | ForEach-Object { (New-Object System.IO.StreamReader($_)).ReadToEnd() }
-}
+La suite evalúa **17 casos de prueba integrales**:
+```text
+======================================================
+ RESUMEN: 17/17 PRUEBAS COMPLETADAS EXITOSAMENTE
+======================================================
 ```
 
 ---
 
-## 🛡️ Seguridad Implementada
-
-- **Cifrado unidireccional con Salt:** Las contraseñas nunca se almacenan en texto plano; se utiliza `bcryptjs` con costo de cómputo 10.
-- **Manejo de CORS:** Permite integración con clientes web y frontend (React, Angular, Vue, aplicaciones móviles o Postman).
-- **Control de entrada:** Validación de campos obligatorios y longitud mínima de seguridad.
-
-##MI ENLACE DE GITHUB
-https://github.com/Col0rblind/construccion_api
+## 🔗 Repositorio en GitHub
+[https://github.com/Col0rblind/construccion_api](https://github.com/Col0rblind/construccion_api)

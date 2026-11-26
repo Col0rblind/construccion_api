@@ -1,0 +1,288 @@
+{
+	"info": {
+		"_postman_id": "c1f7a8b9-1234-4567-89ab-cdef01234567",
+		"name": "API REST - Proyecto Formativo SENA (GA7-220501096-AA5)",
+		"description": "Colección completa de endpoints para autenticación (Login, Registro), CRUD de Usuarios y CRUD de Productos e Inventario desarrollada en Node.js y Express con bcryptjs.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "0. Verificación de Estado y Documentación",
+			"item": [
+				{
+					"name": "Estado del Servicio (Health Check)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/",
+							"host": ["{{base_url}}"],
+							"path": ["api", ""]
+						},
+						"description": "Verifica el estado operativo de la API y lista todos los endpoints disponibles."
+					},
+					"response": []
+				},
+				{
+					"name": "Documentación Web Interactiva",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/docs",
+							"host": ["{{base_url}}"],
+							"path": ["api", "docs"]
+						},
+						"description": "Abre en el navegador la documentación visual de la API."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1. Módulo de Autenticación y Usuarios",
+			"item": [
+				{
+					"name": "Registro de Usuario (Register)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usuario\": \"aprendiz_sena\",\n  \"contrasena\": \"ClaveSegura123*\",\n  \"nombre\": \"Isaac David Corredor\",\n  \"correo\": \"aprendiz@sena.edu.co\",\n  \"rol\": \"Desarrollador\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "register"]
+						},
+						"description": "Registra un nuevo usuario cifrando su contraseña con bcryptjs (10 rondas)."
+					},
+					"response": []
+				},
+				{
+					"name": "Login Exitoso (Autenticación Satisfactoria)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usuario\": \"aprendiz_sena\",\n  \"contrasena\": \"ClaveSegura123*\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						},
+						"description": "Inicia sesión con credenciales válidas devolviendo 'autenticación satisfactoria'."
+					},
+					"response": []
+				},
+				{
+					"name": "Login Fallido (Error de Autenticación)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usuario\": \"aprendiz_sena\",\n  \"contrasena\": \"claveInvalida_999\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "login"]
+						},
+						"description": "Verifica que el sistema rechace claves incorrectas retornando 'error en la autenticación' con código 401."
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Todos los Usuarios",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/users",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users"]
+						},
+						"description": "Lista todos los usuarios registrados de manera segura, sin exponer contraseñas."
+					},
+					"response": []
+				},
+				{
+					"name": "Consultar Usuario por ID o Username",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/users/aprendiz_sena",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users", "aprendiz_sena"]
+						},
+						"description": "Obtiene los detalles públicos de un usuario específico usando su ID o nombre de usuario."
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Usuario o Contraseña (PUT)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usuario\": \"aprendiz_actualizado\",\n  \"contrasena\": \"NuevaClaveSegura456!\",\n  \"nombre\": \"Isaac David C.\",\n  \"rol\": \"Líder de Proyecto\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/aprendiz_sena",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users", "aprendiz_sena"]
+						},
+						"description": "Actualiza la contraseña (re-hasheada con bcrypt), nombre o rol de un usuario existente."
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Usuario (DELETE)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/users/aprendiz_actualizado",
+							"host": ["{{base_url}}"],
+							"path": ["api", "users", "aprendiz_actualizado"]
+						},
+						"description": "Elimina de forma permanente un usuario del almacenamiento."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Módulo de Productos e Inventario",
+			"item": [
+				{
+					"name": "Listar Productos e Inventario",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products?categoria=Alimentos",
+							"host": ["{{base_url}}"],
+							"path": ["api", "products"],
+							"query": [
+								{
+									"key": "categoria",
+									"value": "Alimentos"
+								}
+							]
+						},
+						"description": "Consulta el catálogo de productos con filtros opcionales de categoría, estado o búsqueda general."
+					},
+					"response": []
+				},
+				{
+					"name": "Consultar Producto por ID o Código",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/PRD-001",
+							"host": ["{{base_url}}"],
+							"path": ["api", "products", "PRD-001"]
+						},
+						"description": "Obtiene la ficha técnica de un producto mediante su identificador o código SKU."
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Nuevo Producto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"PRD-004\",\n  \"nombre\": \"Avena Cremosa Casera\",\n  \"descripcion\": \"Bebida fría artesanal con canela\",\n  \"precio\": 4000,\n  \"stock\": 50,\n  \"categoria\": \"Bebidas\",\n  \"estado\": \"activo\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products",
+							"host": ["{{base_url}}"],
+							"path": ["api", "products"]
+						},
+						"description": "Registra un nuevo producto en el catálogo verificando unicidad de código y datos válidos."
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Producto o Stock (PUT)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"precio\": 4500,\n  \"stock\": 65,\n  \"descripcion\": \"Bebida fría artesanal con toque de clavos y canela\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/PRD-004",
+							"host": ["{{base_url}}"],
+							"path": ["api", "products", "PRD-004"]
+						},
+						"description": "Actualiza el inventario, precio o detalles de un producto."
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Producto del Catálogo (DELETE)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/PRD-004",
+							"host": ["{{base_url}}"],
+							"path": ["api", "products", "PRD-004"]
+						},
+						"description": "Elimina un producto del catálogo por su ID o código SKU."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}
